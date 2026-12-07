@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRCS Raipur Office | PACS धान उपार्जन एवं स्टैक प्रपत्र</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="gov-header">
+    <div class="gov-header-inner">
+      <div class="brand-wrap">
+        <div class="brand-emblem">🌾</div>
+        <div>
+          <h1 class="brand-title">कार्यालय उप पंजीयक, सहकारी संस्थाएं, जिला रायपुर (छ.ग.)</h1>
+          <p class="brand-sub">DRCS Raipur Office • खरीफ विपणन वर्ष 2026-27 • PACS भूमि एवं स्टैक जानकारी प्रपत्र</p>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a href="index.html" class="nav-pill active">📝 PACS फॉर्म</a>
+        <a href="dashboard.html" class="nav-pill">📊 AR Sir Dashboard</a>
+        <button type="button" class="nav-pill" onclick="openSettingsModal()">⚙️ Google Sheet Connect</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="connectionBanner" class="alert alert-warn"></div>
+    <div id="statusAlert" class="alert"></div>
+
+    <form id="pacsForm" onsubmit="handleSubmit(event)">
+      <!-- Section 1: Branch & Samiti Selection -->
+      <section class="card">
+        <h2 class="card-title">1️⃣ शाखा एवं समिति का चयन (Branch &amp; PACS Selection)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="branchSelect">शाखा का नाम (Branch Name) <span class="req">*</span></label>
+            <select id="branchSelect" class="select" required onchange="onBranchChange()">
+              <option value="">-- शाखा चुनें --</option>
+            </select>
+            <span class="hint">जिला सहकारी केन्द्रीय बैंक मर्यादित रायपुर की 14 शाखाएँ</span>
+          </div>
+
+          <div class="field">
+            <label for="samitiSelect">समिति का नाम (Samiti / PACS Name) <span class="req">*</span></label>
+            <select id="samitiSelect" class="select" required disabled onchange="onSamitiChange()">
+              <option value="">-- पहले शाखा चुनें --</option>
+            </select>
+            <span class="hint">चयनित शाखा के अंतर्गत आने वाली समितियाँ</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 16px;">
+          <div class="field">
+            <label for="rakbaInput">कुल रकबा (एकड़ में)</label>
+            <input id="rakbaInput" type="number" step="0.01" class="input input-readonly" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="targetQtlInput">धान उपार्जन लक्ष्य (क्विंटल में)</label>
+            <input id="targetQtlInput" type="number" step="0.01" class="input input-readonly" placeholder="0.00" required />
+          </div>
+          <div class="field">
+            <label for="targetMtInput">धान उपार्जन लक्ष्य (मे.टन में)</label>
+            <input id="targetMtInput" type="number" step="0.01" class="input input-readonly" placeholder="0.00" required />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Google Sheet Questions (Col 6, 7, 8, 9) -->
+      <section class="card">
+        <h2 class="card-title">2️⃣ धान उपार्जन एवं स्थान व्यवस्था की जानकारी (Google Sheet प्रपत्र अनुसार)</h2>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 6: धान उपार्जन लक्ष्य अनुसार स्थान उपलब्ध है। 100% खरीदी की स्थिति में पर्याप्त व्यवस्था है? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="c6" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="c6" value="नहीं" /><span>❌ नहीं</span></label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 7: स्थान उपलब्ध नहीं होने के कारण अतिरिक्त स्थान का चयन कर लिया गया है? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="c7" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="c7" value="नहीं" /><span>❌ नहीं</span></label>
+            <label class="choice-pill"><input type="radio" name="c7" value="आवश्यकता नहीं" /><span>➖ आवश्यकता नहीं</span></label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 8: समिति द्वारा वर्तमान एवं प्रस्तावित भूमि पर कुल धान रखा जा सकता है? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="c8" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="c8" value="नहीं" /><span>❌ नहीं</span></label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 9: कॉलम नंबर 6 एवं 7 नहीं होने के कारण TO जारी करने की आवश्यकता है? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="c9" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="c9" value="नहीं" /><span>❌ नहीं</span></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Stack & Paddy Quantity (Auto-calculated 2500 bori/stack) -->
+      <section class="card">
+        <h2 class="card-title">3️⃣ स्टैक एवं धान की मात्रा का विवरण (Stack &amp; Stock Details)</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="completeStacks">कुल पूर्ण स्टैक की संख्या (Complete Stacks) <span class="req">*</span></label>
+            <input id="completeStacks" type="number" min="0" step="1" value="0" class="input" required oninput="recalcStacks()" />
+            <span class="hint">पूर्ण हो चुके कुल स्टैक की संख्या दर्ज करें</span>
+          </div>
+
+          <div class="field">
+            <label for="completeBags">पूर्ण स्टैक में धान की मात्रा (बोरी में) <span class="badge badge-green">Auto: × 2500 बोरी</span></label>
+            <input id="completeBags" type="number" value="0" class="input formula-box" readonly />
+            <span class="hint">स्वचालित गणना: पूर्ण स्टैक की संख्या × 2500 बोरी</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 16px;">
+          <div class="field">
+            <label for="underStacks">कुल निर्माणाधीन स्टैक की संख्या (Under-Construction Stacks) <span class="req">*</span></label>
+            <input id="underStacks" type="number" min="0" step="1" value="0" class="input" required oninput="recalcStacks()" />
+            <span class="hint">वर्तमान में बन रहे स्टैक की संख्या</span>
+          </div>
+
+          <div class="field">
+            <label for="underBags">निर्माणाधीन स्टैक में धान की मात्रा (बोरी में) <span class="req">*</span></label>
+            <input id="underBags" type="number" min="0" step="1" value="0" class="input" required oninput="recalcStacks()" />
+            <span class="hint">निर्माणाधीन स्टैक में रखे गए धान की बोरी की संख्या</span>
+          </div>
+        </div>
+
+        <div class="live-summary">
+          <div class="live-stat">
+            <div class="lbl">कुल स्टैक (पूर्ण + निर्माणाधीन)</div>
+            <div class="val" id="sumStacks">0</div>
+          </div>
+          <div class="live-stat">
+            <div class="lbl">कुल धान (बोरी में)</div>
+            <div class="val" id="sumBags">0 बोरी</div>
+          </div>
+          <div class="live-stat">
+            <div class="lbl">अनुमानित धान (@ 40 कि.ग्रा./बोरी)</div>
+            <div class="val" id="sumQtl">0.00 क्विंटल</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Operator Details & Submit -->
+      <section class="card">
+        <h2 class="card-title">4️⃣ प्रभारी / ऑपरेटर विवरण एवं सबमिशन</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="operatorName">प्रभारी / ऑपरेटर का नाम</label>
+            <input id="operatorName" type="text" class="input" placeholder="नाम दर्ज करें" />
+          </div>
+          <div class="field">
+            <label for="mobileNo">मोबाइल नंबर</label>
+            <input id="mobileNo" type="tel" maxlength="10" pattern="[0-9]{10}" class="input" placeholder="10 अंकों का मोबाइल नंबर" />
+          </div>
+          <div class="field">
+            <label for="remarks">विशेष टिप्पणी (यदि कोई हो)</label>
+            <input id="remarks" type="text" class="input" placeholder="वैकल्पिक टिप्पणी" />
+          </div>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+          <button type="submit" id="submitBtn" class="btn btn-emerald">📤 जानकारी सुरक्षित करें (Submit to Google Sheet)</button>
+          <button type="reset" class="btn btn-outline" onclick="resetFormState()">🔄 रीसेट करें</button>
+          <a href="dashboard.html" class="btn btn-primary" style="text-decoration:none;">📊 AR Sir Dashboard देखें</a>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- Google Sheet Connection Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0; color:var(--navy);">⚙️ Google Sheet कनेक्शन सेटिंग्स</h3>
+      <p style="font-size:0.88rem; color:var(--muted);">
+        अपनी Google Sheet (<code>1A1mIGcFw_xMolI8e2WyCAwYQxodbEqhUi0jX7TFWx1s</code>) से लाइव जोड़ने के लिए
+        <strong>Apps Script Web App URL</strong> यहाँ पेस्ट करें:
+      </p>
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="appsScriptUrlInput">Apps Script Web App URL</label>
+        <input id="appsScriptUrlInput" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">बंद करें</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">💾 सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const MASTER = window.PACS_MASTER_DATA || [];
+    let selectedPacs = null;
+
+    function init() {
+      const branches = [...new Set(MASTER.map(x => x.branch))];
+      const branchSel = document.getElementById("branchSelect");
+      branches.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        branchSel.appendChild(opt);
+      });
+      updateConnectionBanner();
+    }
+
+    function updateConnectionBanner() {
+      const url = window.getAppsScriptUrl();
+      const banner = document.getElementById("connectionBanner");
+      if (!url) {
+        banner.className = "alert alert-warn show";
+        banner.innerHTML = "ℹ️ <strong>Google Sheet Sync Setup:</strong> डेटा अभी ब्राउज़र (Local Storage) में भी सेव होगा। Google Sheet में सीधे भेजने के लिए ऊपर <strong>'⚙️ Google Sheet Connect'</strong> पर क्लिक करके Apps Script URL डालें।";
+      } else {
+        banner.className = "alert alert-success show";
+        banner.innerHTML = "✅ <strong>Google Sheet Connected:</strong> सभी प्रविष्टियाँ सीधे DRCS Raipur Google Sheet में सेव होंगी।";
+      }
+    }
+
+    function onBranchChange() {
+      const branch = document.getElementById("branchSelect").value;
+      const samitiSel = document.getElementById("samitiSelect");
+      samitiSel.innerHTML = "";
+      selectedPacs = null;
+
+      if (!branch) {
+        samitiSel.disabled = true;
+        samitiSel.innerHTML = '<option value="">-- पहले शाखा चुनें --</option>';
+        clearPacsFields();
+        return;
+      }
+
+      const list = MASTER.filter(x => x.branch === branch);
+      samitiSel.disabled = false;
+      samitiSel.innerHTML = '<option value="">-- समिति चुनें (' + list.length + ') --</option>';
+      list.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.samiti;
+        samitiSel.appendChild(opt);
+      });
+      clearPacsFields();
+    }
+
+    function onSamitiChange() {
+      const id = Number(document.getElementById("samitiSelect").value);
+      selectedPacs = MASTER.find(x => x.id === id) || null;
+      if (!selectedPacs) {
+        clearPacsFields();
+        return;
+      }
+
+      document.getElementById("rakbaInput").value = selectedPacs.rakba;
+      document.getElementById("targetQtlInput").value = selectedPacs.targetQtl;
+      document.getElementById("targetMtInput").value = selectedPacs.targetMt;
+
+      // Check if previously saved in localStorage
+      const localMap = JSON.parse(localStorage.getItem("drcs_raipur_submissions") || "{}");
+      const prev = localMap[selectedPacs.id];
+
+      setRadio("c6", (prev && prev.c6) || selectedPacs.defaultC6);
+      setRadio("c7", (prev && prev.c7) || selectedPacs.defaultC7);
+      setRadio("c8", (prev && prev.c8) || selectedPacs.defaultC8);
+      setRadio("c9", (prev && prev.c9) || selectedPacs.defaultC9);
+
+      if (prev) {
+        document.getElementById("completeStacks").value = prev.completeStacks ?? 0;
+        document.getElementById("underStacks").value = prev.underStacks ?? 0;
+        document.getElementById("underBags").value = prev.underBags ?? 0;
+        document.getElementById("operatorName").value = prev.operatorName || "";
+        document.getElementById("mobileNo").value = prev.mobile || "";
+        document.getElementById("remarks").value = prev.remarks || "";
+      } else {
+        document.getElementById("completeStacks").value = 0;
+        document.getElementById("underStacks").value = 0;
+        document.getElementById("underBags").value = 0;
+      }
+      recalcStacks();
+    }
+
+    function setRadio(name, val) {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+        el.checked = (el.value === val);
+      });
+    }
+
+    function clearPacsFields() {
+      document.getElementById("rakbaInput").value = "";
+      document.getElementById("targetQtlInput").value = "";
+      document.getElementById("targetMtInput").value = "";
+      ["c6", "c7", "c8", "c9"].forEach(n => setRadio(n, ""));
+    }
+
+    function recalcStacks() {
+      const cs = Math.max(0, Number(document.getElementById("completeStacks").value) || 0);
+      const us = Math.max(0, Number(document.getElementById("underStacks").value) || 0);
+      const ub = Math.max(0, Number(document.getElementById("underBags").value) || 0);
+
+      const cb = cs * (window.DRCS_CONFIG.BAGS_PER_COMPLETE_STACK || 2500);
+      document.getElementById("completeBags").value = cb;
+
+      const totalStacks = cs + us;
+      const totalBags = cb + ub;
+      const estQtl = (totalBags * 0.40).toFixed(2);
+
+      document.getElementById("sumStacks").textContent = totalStacks.toLocaleString("en-IN");
+      document.getElementById("sumBags").textContent = totalBags.toLocaleString("en-IN") + " बोरी";
+      document.getElementById("sumQtl").textContent = Number(estQtl).toLocaleString("en-IN") + " क्विंटल";
+    }
+
+    function getRadio(name) {
+      const el = document.querySelector(`input[name="${name}"]:checked`);
+      return el ? el.value : "";
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (!selectedPacs) {
+        showAlert("कृपया पहले शाखा एवं समिति का चयन करें।", "error");
+        return;
+      }
+
+      const completeStacks = Number(document.getElementById("completeStacks").value) || 0;
+      const completeBags = completeStacks * 2500;
+      const underStacks = Number(document.getElementById("underStacks").value) || 0;
+      const underBags = Number(document.getElementById("underBags").value) || 0;
+
+      const payload = {
+        id: selectedPacs.id,
+        branch: selectedPacs.branch,
+        samiti: selectedPacs.samiti,
+        rakba: Number(document.getElementById("rakbaInput").value) || 0,
+        targetQtl: Number(document.getElementById("targetQtlInput").value) || 0,
+        targetMt: Number(document.getElementById("targetMtInput").value) || 0,
+        c6: getRadio("c6"),
+        c7: getRadio("c7"),
+        c8: getRadio("c8"),
+        c9: getRadio("c9"),
+        completeStacks,
+        completeBags,
+        underStacks,
+        underBags,
+        totalStacks: completeStacks + underStacks,
+        totalBags: completeBags + underBags,
+        operatorName: document.getElementById("operatorName").value.trim(),
+        mobile: document.getElementById("mobileNo").value.trim(),
+        remarks: document.getElementById("remarks").value.trim(),
+        updatedAt: new Date().toLocaleString("en-IN")
+      };
+
+      // Always save locally
+      const localMap = JSON.parse(localStorage.getItem("drcs_raipur_submissions") || "{}");
+      localMap[selectedPacs.id] = payload;
+      localStorage.setItem("drcs_raipur_submissions", JSON.stringify(localMap));
+
+      const scriptUrl = window.getAppsScriptUrl();
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ सुरक्षित किया जा रहा है...";
+
+      if (scriptUrl) {
+        try {
+          const res = await fetch(scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json.status === "ok") {
+            showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी Google Sheet एवं Dashboard में सफलतापूर्वक सुरक्षित हो गई!`, "success");
+          } else {
+            showAlert(`⚠️ स्थानीय रूप से सेव हो गया, पर Google Sheet में त्रुटि आई: ${json.message || "Unknown"}`, "warn");
+          }
+        } catch (err) {
+          showAlert(`⚠️ स्थानीय रूप से सेव हो गया, पर Google Sheet से संपर्क नहीं हो सका (${err.message})।`, "warn");
+        }
+      } else {
+        showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी स्थानीय रूप से सेव हो गई! (Google Sheet Sync के लिए ऊपर ⚙️ पर क्लिक करें)`, "success");
+      }
+
+      btn.disabled = false;
+      btn.textContent = "📤 जानकारी सुरक्षित करें (Submit to Google Sheet)";
+    }
+
+    function showAlert(msg, type) {
+      const el = document.getElementById("statusAlert");
+      el.className = `alert alert-${type} show`;
+      el.innerHTML = msg;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetFormState() {
+      setTimeout(() => {
+        document.getElementById("samitiSelect").disabled = true;
+        document.getElementById("samitiSelect").innerHTML = '<option value="">-- पहले शाखा चुनें --</option>';
+        selectedPacs = null;
+        recalcStacks();
+      }, 10);
+    }
+
+    function openSettingsModal() {
+      document.getElementById("appsScriptUrlInput").value = window.getAppsScriptUrl();
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveSettings() {
+      window.setAppsScriptUrl(document.getElementById("appsScriptUrlInput").value);
+      updateConnectionBanner();
+      closeSettingsModal();
+    }
+
+    init();
+  </script>
+</body>
+</html>

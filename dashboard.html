@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Sir Dashboard (360° View) | DRCS Raipur Office</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SheetJS for full-column Excel (.xlsx) export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header class="gov-header">
+    <div class="gov-header-inner">
+      <div class="brand-wrap">
+        <div class="brand-emblem">📊</div>
+        <div>
+          <h1 class="brand-title">AR Sir 360° Monitoring Dashboard — DRCS Raipur Office</h1>
+          <p class="brand-sub">कार्यालय उप पंजीयक, सहकारी संस्थाएं, जिला रायपुर (छ.ग.) • 14 शाखाएँ • 149 समितियाँ</p>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <a href="index.html" class="nav-pill">📝 PACS फॉर्म</a>
+        <a href="dashboard.html" class="nav-pill active">📊 AR Sir Dashboard</a>
+        <button type="button" class="nav-pill" onclick="syncFromGoogleSheet()">🔄 Live Sync</button>
+        <button type="button" class="nav-pill" onclick="openSettingsModal()">⚙️ Sheet URL</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-wide">
+    <div id="syncAlert" class="alert"></div>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- 360° Filter Panel -->
+    <section class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <h2 style="margin:0; font-size:1.05rem; color:var(--navy);">🔍 360° फ़िल्टर एवं एक्सेल एक्सपोर्ट (Filters &amp; Export)</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="btn btn-emerald" onclick="exportExcel(false)">📥 Excel Export (फ़िल्टर डेटा - All Columns)</button>
+          <button type="button" class="btn btn-saffron" onclick="exportExcel(true)">📥 Excel Export (सभी 149 समितियाँ)</button>
+          <button type="button" class="btn btn-outline" onclick="resetFilters()">🔄 फ़िल्टर रीसेट</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="field">
+          <label for="fBranch">शाखा (Branch)</label>
+          <select id="fBranch" class="select" onchange="applyFilters()">
+            <option value="">सभी शाखाएँ (14)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fSearch">समिति / ऑपरेटर खोजें</label>
+          <input id="fSearch" type="text" class="input" placeholder="समिति का नाम लिखें..." oninput="applyFilters()" />
+        </div>
+
+        <div class="field">
+          <label for="fStatus">प्रविष्टि स्थिति (Form Status)</label>
+          <select id="fStatus" class="select" onchange="applyFilters()">
+            <option value="">सभी (149)</option>
+            <option value="submitted">प्रविष्टि पूर्ण (Submitted)</option>
+            <option value="pending">लंबित (Pending)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fStack">स्टैक स्थिति (Stack Filter)</label>
+          <select id="fStack" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="has_stack">स्टैक दर्ज (&gt; 0)</option>
+            <option value="no_stack">स्टैक शून्य (= 0)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fC6">कॉलम 6: 100% स्थान उपलब्ध</label>
+          <select id="fC6" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ</option>
+            <option value="नहीं">नहीं</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fC7">कॉलम 7: अतिरिक्त स्थान चयन</label>
+          <select id="fC7" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ</option>
+            <option value="नहीं">नहीं</option>
+            <option value="आवश्यकता नहीं">आवश्यकता नहीं</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fC8">कॉलम 8: कुल धान रखा जा सकता है</label>
+          <select id="fC8" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ</option>
+            <option value="नहीं">नहीं</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fC9">कॉलम 9: TO जारी करने की आवश्यकता</label>
+          <select id="fC9" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ (TO आवश्यक)</option>
+            <option value="नहीं">नहीं</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Tabs -->
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-primary" id="tabBranch" onclick="switchView('branch')">🏢 शाखा वार कार्ड (Branch Cards)</button>
+        <button type="button" class="btn btn-outline" id="tabPacs" onclick="switchView('pacs')">🏪 समिति वार कार्ड (PACS Cards)</button>
+        <button type="button" class="btn btn-outline" id="tabTable" onclick="switchView('table')">📋 पूर्ण तालिका (Full Table)</button>
+      </div>
+      <div id="resultCount" class="badge badge-blue" style="font-size:0.88rem; padding:6px 14px;"></div>
+    </div>
+
+    <!-- Views -->
+    <section id="viewBranch" class="cards-grid"></section>
+    <section id="viewPacs" class="cards-grid" style="display:none;"></section>
+    <section id="viewTable" class="card" style="display:none; padding:0; overflow:hidden;">
+      <div class="table-wrap" style="max-height: 68vh;">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>क्र.</th>
+              <th>शाखा</th>
+              <th>समिति</th>
+              <th>स्थिति</th>
+              <th>रकबा (एकड़)</th>
+              <th>लक्ष्य (क्विंटल)</th>
+              <th>लक्ष्य (मे.टन)</th>
+              <th>कॉलम 6 (स्थान)</th>
+              <th>कॉलम 7 (अति. स्थान)</th>
+              <th>कॉलम 8 (कुल धान)</th>
+              <th>कॉलम 9 (TO)</th>
+              <th>पूर्ण स्टैक</th>
+              <th>पूर्ण स्टैक बोरी (×2500)</th>
+              <th>निर्माणाधीन स्टैक</th>
+              <th>निर्माणाधीन बोरी</th>
+              <th>कुल स्टैक</th>
+              <th>कुल बोरी</th>
+              <th>ऑपरेटर</th>
+              <th>मोबाइल</th>
+              <th>टिप्पणी</th>
+              <th>अपडेट समय</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="margin-top:0; color:var(--navy);">⚙️ Google Sheet कनेक्शन सेटिंग्स</h3>
+      <p style="font-size:0.88rem; color:var(--muted);">
+        Apps Script Web App URL पेस्ट करें ताकि Dashboard सीधे Google Sheet से लाइव डेटा पढ़ सके:
+      </p>
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="appsScriptUrlInput">Apps Script Web App URL</label>
+        <input id="appsScriptUrlInput" type="url" class="input" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline" onclick="closeSettingsModal()">बंद करें</button>
+        <button type="button" class="btn btn-primary" onclick="saveSettings()">💾 सेव एवं सिंक करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script>
+    const MASTER = window.PACS_MASTER_DATA || [];
+    let mergedRecords = [];
+    let filteredRecords = [];
+    let currentView = "branch";
+
+    function buildMergedData(remoteList = []) {
+      const localMap = JSON.parse(localStorage.getItem("drcs_raipur_submissions") || "{}");
+      const remoteByKey = {};
+      remoteList.forEach(r => {
+        const key = `${String(r.branch).trim()}__${String(r.samiti).trim()}`;
+        remoteByKey[key] = r;
+      });
+
+      mergedRecords = MASTER.map(m => {
+        const key = `${m.branch}__${m.samiti}`;
+        const remote = remoteByKey[key];
+        const local = localMap[m.id];
+        const src = remote || local || null;
+
+        const completeStacks = src ? (Number(src.completeStacks) || 0) : 0;
+        const completeBags = completeStacks * 2500;
+        const underStacks = src ? (Number(src.underStacks) || 0) : 0;
+        const underBags = src ? (Number(src.underBags) || 0) : 0;
+
+        return {
+          id: m.id,
+          branch: m.branch,
+          samiti: m.samiti,
+          rakba: src ? (Number(src.rakba) || m.rakba) : m.rakba,
+          targetQtl: src ? (Number(src.targetQtl) || m.targetQtl) : m.targetQtl,
+          targetMt: src ? (Number(src.targetMt) || m.targetMt) : m.targetMt,
+          c6: src ? (src.c6 || m.defaultC6) : m.defaultC6,
+          c7: src ? (src.c7 || m.defaultC7) : m.defaultC7,
+          c8: src ? (src.c8 || m.defaultC8) : m.defaultC8,
+          c9: src ? (src.c9 || m.defaultC9) : m.defaultC9,
+          completeStacks,
+          completeBags,
+          underStacks,
+          underBags,
+          totalStacks: completeStacks + underStacks,
+          totalBags: completeBags + underBags,
+          operatorName: src ? (src.operatorName || "") : "",
+          mobile: src ? (src.mobile || "") : "",
+          remarks: src ? (src.remarks || "") : "",
+          updatedAt: src ? (src.updatedAt || "") : "",
+          submitted: Boolean(src)
+        };
+      });
+    }
+
+    async function syncFromGoogleSheet() {
+      const url = window.getAppsScriptUrl();
+      const alertEl = document.getElementById("syncAlert");
+
+      if (!url) {
+        buildMergedData([]);
+        applyFilters();
+        alertEl.className = "alert alert-warn show";
+        alertEl.innerHTML = "ℹ️ <strong>Local + Master Mode:</strong> Google Sheet Apps Script URL सेट नहीं है, इसलिए अभी मास्टर शीट डेटा + स्थानीय प्रविष्टियाँ दिख रही हैं। लाइव सिंक के लिए ऊपर <strong>⚙️ Sheet URL</strong> में URL डालें।";
+        return;
+      }
+
+      alertEl.className = "alert alert-warn show";
+      alertEl.innerHTML = "⏳ Google Sheet से लाइव डेटा लाया जा रहा है...";
+      try {
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === "ok" && Array.isArray(json.data)) {
+          buildMergedData(json.data);
+          applyFilters();
+          alertEl.className = "alert alert-success show";
+          alertEl.innerHTML = `✅ Google Sheet से लाइव सिंक सफल! (${json.data.length} समितियों की ऑनलाइन प्रविष्टि प्राप्त हुई)`;
+        } else {
+          throw new Error(json.message || "Invalid response");
+        }
+      } catch (err) {
+        buildMergedData([]);
+        applyFilters();
+        alertEl.className = "alert alert-error show";
+        alertEl.innerHTML = `⚠️ Google Sheet सिंक त्रुटि: ${err.message} (स्थानीय डेटा दिखाया जा रहा है)`;
+      }
+    }
+
+    function initFilters() {
+      const branches = [...new Set(MASTER.map(x => x.branch))];
+      const fBranch = document.getElementById("fBranch");
+      branches.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        fBranch.appendChild(opt);
+      });
+    }
+
+    function matchChoice(val, filter) {
+      if (!filter) return true;
+      if (filter === "__blank__") return !val;
+      return val === filter;
+    }
+
+    function applyFilters() {
+      const b = document.getElementById("fBranch").value;
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+      const st = document.getElementById("fStatus").value;
+      const stk = document.getElementById("fStack").value;
+      const c6 = document.getElementById("fC6").value;
+      const c7 = document.getElementById("fC7").value;
+      const c8 = document.getElementById("fC8").value;
+      const c9 = document.getElementById("fC9").value;
+
+      filteredRecords = mergedRecords.filter(r => {
+        if (b && r.branch !== b) return false;
+        if (q && !(r.samiti.toLowerCase().includes(q) || r.branch.toLowerCase().includes(q) || r.operatorName.toLowerCase().includes(q))) return false;
+        if (st === "submitted" && !r.submitted) return false;
+        if (st === "pending" && r.submitted) return false;
+        if (stk === "has_stack" && r.totalStacks <= 0) return false;
+        if (stk === "no_stack" && r.totalStacks > 0) return false;
+        if (!matchChoice(r.c6, c6)) return false;
+        if (!matchChoice(r.c7, c7)) return false;
+        if (!matchChoice(r.c8, c8)) return false;
+        if (!matchChoice(r.c9, c9)) return false;
+        return true;
+      });
+
+      document.getElementById("resultCount").textContent = `दिखाई गई समितियाँ: ${filteredRecords.length} / ${mergedRecords.length}`;
+      renderKPIs();
+      renderBranchCards();
+      renderPacsCards();
+      renderTable();
+    }
+
+    function resetFilters() {
+      ["fBranch", "fSearch", "fStatus", "fStack", "fC6", "fC7", "fC8", "fC9"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      applyFilters();
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("en-IN");
+    }
+
+    function renderKPIs() {
+      const list = filteredRecords;
+      const submittedCount = list.filter(x => x.submitted).length;
+      const pendingCount = list.length - submittedCount;
+      const totalQtl = list.reduce((s, x) => s + x.targetQtl, 0);
+      const compStacks = list.reduce((s, x) => s + x.completeStacks, 0);
+      const compBags = list.reduce((s, x) => s + x.completeBags, 0);
+      const underStacks = list.reduce((s, x) => s + x.underStacks, 0);
+      const underBags = list.reduce((s, x) => s + x.underBags, 0);
+      const toCount = list.filter(x => x.c9 === "हाँ").length;
+
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-lbl">कुल समितियाँ (फ़िल्टर)</div>
+          <div class="kpi-val">${fmt(list.length)}</div>
+          <div class="kpi-sub">प्रविष्टि: ${submittedCount} | लंबित: ${pendingCount}</div>
+        </div>
+        <div class="kpi-card blue">
+          <div class="kpi-lbl">धान उपार्जन लक्ष्य</div>
+          <div class="kpi-val">${fmt(Math.round(totalQtl))} <span style="font-size:0.85rem;">क्विंटल</span></div>
+          <div class="kpi-sub">${fmt(Math.round(totalQtl / 10))} मे.टन</div>
+        </div>
+        <div class="kpi-card emerald">
+          <div class="kpi-lbl">कुल पूर्ण स्टैक</div>
+          <div class="kpi-val">${fmt(compStacks)}</div>
+          <div class="kpi-sub">${fmt(compBags)} बोरी (×2500)</div>
+        </div>
+        <div class="kpi-card saffron">
+          <div class="kpi-lbl">निर्माणाधीन स्टैक</div>
+          <div class="kpi-val">${fmt(underStacks)}</div>
+          <div class="kpi-sub">${fmt(underBags)} बोरी</div>
+        </div>
+        <div class="kpi-card emerald">
+          <div class="kpi-lbl">कुल धान स्टैक में</div>
+          <div class="kpi-val">${fmt(compBags + underBags)} <span style="font-size:0.85rem;">बोरी</span></div>
+          <div class="kpi-sub">कुल स्टैक: ${fmt(compStacks + underStacks)}</div>
+        </div>
+        <div class="kpi-card rose">
+          <div class="kpi-lbl">TO जारी आवश्यक (कॉलम 9)</div>
+          <div class="kpi-val">${fmt(toCount)}</div>
+          <div class="kpi-sub">समितियाँ जहाँ TO आवश्यक है</div>
+        </div>
+      `;
+    }
+
+    function renderBranchCards() {
+      const byBranch = {};
+      filteredRecords.forEach(r => {
+        if (!byBranch[r.branch]) {
+          byBranch[r.branch] = {
+            branch: r.branch, total: 0, submitted: 0, targetQtl: 0,
+            compStacks: 0, compBags: 0, underStacks: 0, underBags: 0, toCount: 0
+          };
+        }
+        const b = byBranch[r.branch];
+        b.total++;
+        if (r.submitted) b.submitted++;
+        b.targetQtl += r.targetQtl;
+        b.compStacks += r.completeStacks;
+        b.compBags += r.completeBags;
+        b.underStacks += r.underStacks;
+        b.underBags += r.underBags;
+        if (r.c9 === "हाँ") b.toCount++;
+      });
+
+      const branches = Object.values(byBranch);
+      const container = document.getElementById("viewBranch");
+      if (!branches.length) {
+        container.innerHTML = `<div class="card">कोई डेटा उपलब्ध नहीं है।</div>`;
+        return;
+      }
+
+      container.innerHTML = branches.map(b => `
+        <div class="entity-card clickable" onclick="filterByBranch('${b.branch}')">
+          <div class="entity-head">
+            <div>
+              <h3 class="entity-title">🏢 शाखा: ${b.branch}</h3>
+              <div class="entity-sub">कुल समितियाँ: ${b.total} | प्रविष्टि: ${b.submitted}/${b.total}</div>
+            </div>
+            <span class="badge ${b.toCount > 0 ? 'badge-red' : 'badge-green'}">TO: ${b.toCount}</span>
+          </div>
+          <div class="metric-row">
+            <div class="metric-item"><span class="entity-sub">लक्ष्य (क्विंटल)</span><strong>${fmt(Math.round(b.targetQtl))}</strong></div>
+            <div class="metric-item"><span class="entity-sub">कुल धान (बोरी)</span><strong>${fmt(b.compBags + b.underBags)}</strong></div>
+            <div class="metric-item"><span class="entity-sub">पूर्ण स्टैक / बोरी</span><strong>${fmt(b.compStacks)} (${fmt(b.compBags)})</strong></div>
+            <div class="metric-item"><span class="entity-sub">निर्माणाधीन / बोरी</span><strong>${fmt(b.underStacks)} (${fmt(b.underBags)})</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterByBranch(branchName) {
+      document.getElementById("fBranch").value = branchName;
+      applyFilters();
+      switchView("pacs");
+    }
+
+    function badgeHtml(val, invert = false) {
+      if (!val) return `<span class="badge badge-gray">रिक्त</span>`;
+      if (val === "हाँ") return `<span class="badge ${invert ? 'badge-red' : 'badge-green'}">हाँ</span>`;
+      if (val === "नहीं") return `<span class="badge ${invert ? 'badge-green' : 'badge-amber'}">नहीं</span>`;
+      return `<span class="badge badge-blue">${val}</span>`;
+    }
+
+    function renderPacsCards() {
+      const container = document.getElementById("viewPacs");
+      if (!filteredRecords.length) {
+        container.innerHTML = `<div class="card">फ़िल्टर के अनुसार कोई समिति नहीं मिली।</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredRecords.map(r => `
+        <div class="entity-card">
+          <div class="entity-head">
+            <div>
+              <h3 class="entity-title">${r.id}. ${r.samiti}</h3>
+              <div class="entity-sub">शाखा: <strong>${r.branch}</strong> • रकबा: ${r.rakba} एकड़</div>
+            </div>
+            <span class="badge ${r.submitted ? 'badge-green' : 'badge-amber'}">${r.submitted ? '✅ प्राप्त' : '⏳ लंबित'}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:0.76rem;">
+            <span>C6 स्थान: ${badgeHtml(r.c6)}</span>
+            <span>C7 अति.: ${badgeHtml(r.c7)}</span>
+            <span>C8 धान: ${badgeHtml(r.c8)}</span>
+            <span>C9 TO: ${badgeHtml(r.c9, true)}</span>
+          </div>
+          <div class="metric-row">
+            <div class="metric-item"><span class="entity-sub">लक्ष्य (क्विंटल)</span><strong>${fmt(r.targetQtl)}</strong></div>
+            <div class="metric-item"><span class="entity-sub">कुल बोरी</span><strong>${fmt(r.totalBags)}</strong></div>
+            <div class="metric-item"><span class="entity-sub">पूर्ण स्टैक (×2500)</span><strong>${fmt(r.completeStacks)} (${fmt(r.completeBags)})</strong></div>
+            <div class="metric-item"><span class="entity-sub">निर्माणाधीन स्टैक</span><strong>${fmt(r.underStacks)} (${fmt(r.underBags)})</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = filteredRecords.map(r => `
+        <tr>
+          <td>${r.id}</td>
+          <td><strong>${r.branch}</strong></td>
+          <td><strong>${r.samiti}</strong></td>
+          <td>${r.submitted ? '<span class="badge badge-green">प्राप्त</span>' : '<span class="badge badge-amber">लंबित</span>'}</td>
+          <td>${r.rakba}</td>
+          <td>${fmt(r.targetQtl)}</td>
+          <td>${fmt(r.targetMt)}</td>
+          <td>${r.c6 || '-'}</td>
+          <td>${r.c7 || '-'}</td>
+          <td>${r.c8 || '-'}</td>
+          <td>${r.c9 || '-'}</td>
+          <td>${r.completeStacks}</td>
+          <td><strong>${fmt(r.completeBags)}</strong></td>
+          <td>${r.underStacks}</td>
+          <td>${fmt(r.underBags)}</td>
+          <td>${r.totalStacks}</td>
+          <td><strong>${fmt(r.totalBags)}</strong></td>
+          <td>${r.operatorName || '-'}</td>
+          <td>${r.mobile || '-'}</td>
+          <td>${r.remarks || '-'}</td>
+          <td>${r.updatedAt || '-'}</td>
+        </tr>
+      `).join("");
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById("viewBranch").style.display = view === "branch" ? "grid" : "none";
+      document.getElementById("viewPacs").style.display = view === "pacs" ? "grid" : "none";
+      document.getElementById("viewTable").style.display = view === "table" ? "block" : "none";
+
+      document.getElementById("tabBranch").className = view === "branch" ? "btn btn-primary" : "btn btn-outline";
+      document.getElementById("tabPacs").className = view === "pacs" ? "btn btn-primary" : "btn btn-outline";
+      document.getElementById("tabTable").className = view === "table" ? "btn btn-primary" : "btn btn-outline";
+    }
+
+    function exportExcel(exportAll) {
+      const rowsToExport = exportAll ? mergedRecords : filteredRecords;
+      if (!rowsToExport.length) {
+        alert("एक्सपोर्ट करने के लिए कोई डेटा नहीं है।");
+        return;
+      }
+
+      const sheetData = rowsToExport.map(r => ({
+        "क्र.": r.id,
+        "शाखा का नाम": r.branch,
+        "समिति का नाम": r.samiti,
+        "प्रविष्टि स्थिति": r.submitted ? "प्राप्त (Submitted)" : "लंबित (Pending)",
+        "कुल रकबा (एकड़ में)": r.rakba,
+        "धान उपार्जन लक्ष्य (क्विंटल में)": r.targetQtl,
+        "धान उपार्जन लक्ष्य (मे.टन में)": r.targetMt,
+        "कॉलम 6: 100% खरीदी हेतु पर्याप्त स्थान उपलब्ध": r.c6 || "",
+        "कॉलम 7: अतिरिक्त स्थान का चयन": r.c7 || "",
+        "कॉलम 8: वर्तमान एवं प्रस्तावित भूमि पर कुल धान रखा जा सकता है": r.c8 || "",
+        "कॉलम 9: TO जारी करने की आवश्यकता": r.c9 || "",
+        "कुल पूर्ण स्टैक की संख्या": r.completeStacks,
+        "पूर्ण स्टैक में धान की मात्रा (बोरी में) [=पूर्ण स्टैक*2500]": r.completeBags,
+        "कुल निर्माणाधीन स्टैक की संख्या": r.underStacks,
+        "निर्माणाधीन स्टैक में धान की मात्रा (बोरी में)": r.underBags,
+        "कुल स्टैक (पूर्ण + निर्माणाधीन)": r.totalStacks,
+        "कुल धान (बोरी में)": r.totalBags,
+        "अनुमानित धान (क्विंटल में @40kg/बोरी)": Number((r.totalBags * 0.40).toFixed(2)),
+        "प्रभारी/ऑपरेटर का नाम": r.operatorName,
+        "मोबाइल नंबर": r.mobile,
+        "विशेष टिप्पणी": r.remarks,
+        "अंतिम अपडेट समय": r.updatedAt
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(sheetData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "DRCS_Raipur_PACS");
+
+      const today = new Date().toISOString().slice(0, 10);
+      const fname = `DRCS_Raipur_PACS_Report_${exportAll ? "ALL" : "Filtered"}_${today}.xlsx`;
+      XLSX.writeFile(wb, fname);
+    }
+
+    function openSettingsModal() {
+      document.getElementById("appsScriptUrlInput").value = window.getAppsScriptUrl();
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function saveSettings() {
+      window.setAppsScriptUrl(document.getElementById("appsScriptUrlInput").value);
+      closeSettingsModal();
+      syncFromGoogleSheet();
+    }
+
+    initFilters();
+    syncFromGoogleSheet();
+  </script>
+</body>
+</html>
