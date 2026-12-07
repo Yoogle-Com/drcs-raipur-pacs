@@ -102,6 +102,29 @@
             <label class="choice-pill"><input type="radio" name="c9" value="नहीं" /><span>❌ नहीं</span></label>
           </div>
         </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 10: वर्तमान उपार्जन केंद्र के अतिरिक्त भूमि की आवश्यकता है क्या? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="extraLandNeeded" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="extraLandNeeded" value="नहीं" /><span>❌ नहीं</span></label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 11: संबंधित पंचायत में उक्त भूमि उपलब्ध है? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="panchayatLandAvail" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="panchayatLandAvail" value="नहीं" /><span>❌ नहीं</span></label>
+            <label class="choice-pill"><input type="radio" name="panchayatLandAvail" value="आवश्यकता नहीं" /><span>➖ आवश्यकता नहीं</span></label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <label for="proposedNewStacks" class="question-label">कॉलम 12: प्रस्तावित नए जगह पर कितने स्टैक बनाया जाना आवश्यक रहेगा? <span class="req">*</span></label>
+          <input id="proposedNewStacks" type="number" min="0" step="1" value="0" class="input" style="max-width: 260px;" required />
+          <span class="hint">यदि नए स्थान की आवश्यकता नहीं है तो 0 दर्ज करें</span>
+        </div>
       </section>
 
       <!-- Section 3: Stack & Paddy Quantity (Auto-calculated 2500 bori/stack) -->
@@ -273,6 +296,9 @@
       setRadio("c7", (prev && prev.c7) || selectedPacs.defaultC7);
       setRadio("c8", (prev && prev.c8) || selectedPacs.defaultC8);
       setRadio("c9", (prev && prev.c9) || selectedPacs.defaultC9);
+      setRadio("extraLandNeeded", (prev && prev.extraLandNeeded) || "");
+      setRadio("panchayatLandAvail", (prev && prev.panchayatLandAvail) || "");
+      document.getElementById("proposedNewStacks").value = prev ? (prev.proposedNewStacks ?? 0) : 0;
 
       if (prev) {
         document.getElementById("completeStacks").value = prev.completeStacks ?? 0;
@@ -299,7 +325,8 @@
       document.getElementById("rakbaInput").value = "";
       document.getElementById("targetQtlInput").value = "";
       document.getElementById("targetMtInput").value = "";
-      ["c6", "c7", "c8", "c9"].forEach(n => setRadio(n, ""));
+      ["c6", "c7", "c8", "c9", "extraLandNeeded", "panchayatLandAvail"].forEach(n => setRadio(n, ""));
+      document.getElementById("proposedNewStacks").value = 0;
     }
 
     function recalcStacks() {
@@ -347,6 +374,9 @@
         c7: getRadio("c7"),
         c8: getRadio("c8"),
         c9: getRadio("c9"),
+        extraLandNeeded: getRadio("extraLandNeeded"),
+        panchayatLandAvail: getRadio("panchayatLandAvail"),
+        proposedNewStacks: Number(document.getElementById("proposedNewStacks").value) || 0,
         completeStacks,
         completeBags,
         underStacks,
