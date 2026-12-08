@@ -253,7 +253,9 @@
         const src = remote || local || null;
 
         const completeStacks = src ? (Number(src.completeStacks) || 0) : 0;
-        const completeBags = completeStacks * 2500;
+        const completeBags = (src && src.completeBags !== undefined && src.completeBags !== "")
+          ? (Number(src.completeBags) || 0)
+          : (completeStacks * 2500);
         const underStacks = src ? (Number(src.underStacks) || 0) : 0;
         const underBags = src ? (Number(src.underBags) || 0) : 0;
 

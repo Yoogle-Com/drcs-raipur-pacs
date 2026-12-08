@@ -139,22 +139,22 @@
           </div>
 
           <div class="field">
-            <label for="completeBags">पूर्ण स्टैक में धान की मात्रा (बोरी में) <span class="badge badge-green">Auto: × 2500 बोरी</span></label>
-            <input id="completeBags" type="number" value="0" class="input formula-box" readonly />
-            <span class="hint">स्वचालित गणना: पूर्ण स्टैक की संख्या × 2500 बोरी</span>
+            <label for="completeBags">पूर्ण स्टैक में धान की मात्रा (बोरी में) <span class="badge badge-green">Auto: × 2500 (Editable)</span></label>
+            <input id="completeBags" type="number" min="0" step="1" value="0" class="input formula-box" required oninput="onCompleteBagsInput()" />
+            <span class="hint">स्वचालित गणना: स्टैक × 2500 बोरी (आवश्यकतानुसार आप इसे एडिट कर सकते हैं)</span>
           </div>
         </div>
 
         <div class="grid-2" style="margin-top: 16px;">
           <div class="field">
             <label for="underStacks">कुल निर्माणाधीन स्टैक की संख्या (Under-Construction Stacks) <span class="req">*</span></label>
-            <input id="underStacks" type="number" min="0" step="1" value="0" class="input" required oninput="recalcStacks()" />
+            <input id="underStacks" type="number" min="0" step="1" value="0" class="input" required oninput="updateTotalsOnly()" />
             <span class="hint">वर्तमान में बन रहे स्टैक की संख्या</span>
           </div>
 
           <div class="field">
             <label for="underBags">निर्माणाधीन स्टैक में धान की मात्रा (बोरी में) <span class="req">*</span></label>
-            <input id="underBags" type="number" min="0" step="1" value="0" class="input" required oninput="recalcStacks()" />
+            <input id="underBags" type="number" min="0" step="1" value="0" class="input" required oninput="updateTotalsOnly()" />
             <span class="hint">निर्माणाधीन स्टैक में रखे गए धान की बोरी की संख्या</span>
           </div>
         </div>
@@ -302,6 +302,7 @@
 
       if (prev) {
         document.getElementById("completeStacks").value = prev.completeStacks ?? 0;
+        document.getElementById("completeBags").value = prev.completeBags ?? ((prev.completeStacks ?? 0) * 2500);
         document.getElementById("underStacks").value = prev.underStacks ?? 0;
         document.getElementById("underBags").value = prev.underBags ?? 0;
         document.getElementById("operatorName").value = prev.operatorName || "";
@@ -309,10 +310,11 @@
         document.getElementById("remarks").value = prev.remarks || "";
       } else {
         document.getElementById("completeStacks").value = 0;
+        document.getElementById("completeBags").value = 0;
         document.getElementById("underStacks").value = 0;
         document.getElementById("underBags").value = 0;
       }
-      recalcStacks();
+      updateTotalsOnly();
     }
 
     function setRadio(name, val) {
@@ -331,11 +333,20 @@
 
     function recalcStacks() {
       const cs = Math.max(0, Number(document.getElementById("completeStacks").value) || 0);
-      const us = Math.max(0, Number(document.getElementById("underStacks").value) || 0);
-      const ub = Math.max(0, Number(document.getElementById("underBags").value) || 0);
-
       const cb = cs * (window.DRCS_CONFIG.BAGS_PER_COMPLETE_STACK || 2500);
       document.getElementById("completeBags").value = cb;
+      updateTotalsOnly();
+    }
+
+    function onCompleteBagsInput() {
+      updateTotalsOnly();
+    }
+
+    function updateTotalsOnly() {
+      const cs = Math.max(0, Number(document.getElementById("completeStacks").value) || 0);
+      const cb = Math.max(0, Number(document.getElementById("completeBags").value) || 0);
+      const us = Math.max(0, Number(document.getElementById("underStacks").value) || 0);
+      const ub = Math.max(0, Number(document.getElementById("underBags").value) || 0);
 
       const totalStacks = cs + us;
       const totalBags = cb + ub;
@@ -359,7 +370,7 @@
       }
 
       const completeStacks = Number(document.getElementById("completeStacks").value) || 0;
-      const completeBags = completeStacks * 2500;
+      const completeBags = Number(document.getElementById("completeBags").value) || 0;
       const underStacks = Number(document.getElementById("underStacks").value) || 0;
       const underBags = Number(document.getElementById("underBags").value) || 0;
 
