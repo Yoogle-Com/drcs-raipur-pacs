@@ -71,7 +71,7 @@
         <h2 class="card-title">2️⃣ धान उपार्जन एवं स्थान व्यवस्था की जानकारी (Google Sheet प्रपत्र अनुसार)</h2>
 
         <div class="question-block">
-          <span class="question-label">कॉलम 6: धान उपार्जन लक्ष्य अनुसार स्थान उपलब्ध है। 100% खरीदी की स्थिति में पर्याप्त व्यवस्था है? <span class="req">*</span></span>
+          <span class="question-label">कॉलम 6: 100% ख़रीदी की स्थिति में स्टॉकिंग और स्टोरेज के लिए पर्याप्त व्यवस्था है? <span class="req">*</span></span>
           <div class="choice-group">
             <label class="choice-pill"><input type="radio" name="c6" value="हाँ" required /><span>✅ हाँ</span></label>
             <label class="choice-pill"><input type="radio" name="c6" value="नहीं" /><span>❌ नहीं</span></label>
@@ -79,7 +79,7 @@
         </div>
 
         <div class="question-block">
-          <span class="question-label">कॉलम 7: स्थान उपलब्ध नहीं होने के कारण अतिरिक्त स्थान का चयन कर लिया गया है? <span class="req">*</span></span>
+          <span class="question-label">कॉलम 7: यदि जगह उपलब्ध ना हो तो पंचायत / उपार्जन केंद्र के पास भूमि का चयन किया जा चुका है? <span class="req">*</span></span>
           <div class="choice-group">
             <label class="choice-pill"><input type="radio" name="c7" value="हाँ" required /><span>✅ हाँ</span></label>
             <label class="choice-pill"><input type="radio" name="c7" value="नहीं" /><span>❌ नहीं</span></label>
@@ -121,9 +121,9 @@
         </div>
 
         <div class="question-block">
-          <label for="proposedNewStacks" class="question-label">कॉलम 12: प्रस्तावित नए जगह पर कितने स्टैक बनाया जाना आवश्यक रहेगा? <span class="req">*</span></label>
+          <label for="proposedNewStacks" class="question-label">कॉलम 12: कितने स्टैक के लिए अतिरिक्त भूमि की आवश्यकता पड़ेगी? <span class="req">*</span></label>
           <input id="proposedNewStacks" type="number" min="0" step="1" value="0" class="input" style="max-width: 260px;" required />
-          <span class="hint">यदि नए स्थान की आवश्यकता नहीं है तो 0 दर्ज करें</span>
+          <span class="hint">यदि अतिरिक्त भूमि की आवश्यकता नहीं है तो 0 दर्ज करें</span>
         </div>
       </section>
 
@@ -195,12 +195,28 @@
 
         <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
           <button type="submit" id="submitBtn" class="btn btn-emerald">📤 जानकारी सुरक्षित करें (Submit to Google Sheet)</button>
+          <button type="button" id="viewSavedBtn" class="btn btn-saffron" onclick="openViewModal()" style="display:none;">👁️ भरी हुई जानकारी देखें / Print</button>
           <button type="reset" class="btn btn-outline" onclick="resetFormState()">🔄 रीसेट करें</button>
           <a href="dashboard.html" class="btn btn-primary" style="text-decoration:none;">📊 AR Sir Dashboard देखें</a>
         </div>
       </section>
     </form>
   </main>
+
+  <!-- View Submitted Data Modal -->
+  <div id="viewModal" class="modal-backdrop">
+    <div class="modal" style="max-width:720px; max-height:90vh; overflow-y:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--navy);">📄 भरी गई जानकारी (PACS Submission Preview)</h3>
+        <button type="button" class="btn btn-outline" style="padding:6px 12px;" onclick="closeViewModal()">✖ बंद करें</button>
+      </div>
+      <div id="viewModalBody" style="font-size:0.9rem;"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+        <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ प्रिंट / PDF सेव करें</button>
+        <button type="button" class="btn btn-outline" onclick="closeViewModal()">बंद करें</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Google Sheet Connection Settings Modal -->
   <div id="settingsModal" class="modal-backdrop">
@@ -292,10 +308,10 @@
       const localMap = JSON.parse(localStorage.getItem("drcs_raipur_submissions") || "{}");
       const prev = localMap[selectedPacs.id];
 
-      setRadio("c6", (prev && prev.c6) || selectedPacs.defaultC6);
-      setRadio("c7", (prev && prev.c7) || selectedPacs.defaultC7);
-      setRadio("c8", (prev && prev.c8) || selectedPacs.defaultC8);
-      setRadio("c9", (prev && prev.c9) || selectedPacs.defaultC9);
+      setRadio("c6", (prev && prev.c6) || "");
+      setRadio("c7", (prev && prev.c7) || "");
+      setRadio("c8", (prev && prev.c8) || "");
+      setRadio("c9", (prev && prev.c9) || "");
       setRadio("extraLandNeeded", (prev && prev.extraLandNeeded) || "");
       setRadio("panchayatLandAvail", (prev && prev.panchayatLandAvail) || "");
       document.getElementById("proposedNewStacks").value = prev ? (prev.proposedNewStacks ?? 0) : 0;
@@ -313,6 +329,13 @@
         document.getElementById("completeBags").value = 0;
         document.getElementById("underStacks").value = 0;
         document.getElementById("underBags").value = 0;
+      }
+      if (prev) {
+        window.lastSubmittedPayload = prev;
+        document.getElementById("viewSavedBtn").style.display = "inline-flex";
+      } else {
+        window.lastSubmittedPayload = null;
+        document.getElementById("viewSavedBtn").style.display = "none";
       }
       updateTotalsOnly();
     }
@@ -335,10 +358,24 @@
       const cs = Math.max(0, Number(document.getElementById("completeStacks").value) || 0);
       const cb = cs * (window.DRCS_CONFIG.BAGS_PER_COMPLETE_STACK || 2500);
       document.getElementById("completeBags").value = cb;
+      if (prev) {
+        window.lastSubmittedPayload = prev;
+        document.getElementById("viewSavedBtn").style.display = "inline-flex";
+      } else {
+        window.lastSubmittedPayload = null;
+        document.getElementById("viewSavedBtn").style.display = "none";
+      }
       updateTotalsOnly();
     }
 
     function onCompleteBagsInput() {
+      if (prev) {
+        window.lastSubmittedPayload = prev;
+        document.getElementById("viewSavedBtn").style.display = "inline-flex";
+      } else {
+        window.lastSubmittedPayload = null;
+        document.getElementById("viewSavedBtn").style.display = "none";
+      }
       updateTotalsOnly();
     }
 
@@ -404,6 +441,8 @@
       const localMap = JSON.parse(localStorage.getItem("drcs_raipur_submissions") || "{}");
       localMap[selectedPacs.id] = payload;
       localStorage.setItem("drcs_raipur_submissions", JSON.stringify(localMap));
+      window.lastSubmittedPayload = payload;
+      document.getElementById("viewSavedBtn").style.display = "inline-flex";
 
       const scriptUrl = window.getAppsScriptUrl();
       const btn = document.getElementById("submitBtn");
@@ -419,7 +458,7 @@
           });
           const json = await res.json();
           if (json.status === "ok") {
-            showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी Google Sheet एवं Dashboard में सफलतापूर्वक सुरक्षित हो गई!`, "success");
+            showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी Google Sheet एवं Dashboard में सफलतापूर्वक सुरक्षित हो गई! <button type="button" class="btn btn-saffron" style="padding:5px 12px; margin-left:10px; font-size:0.82rem;" onclick="openViewModal()">👁️ भरी हुई जानकारी देखें</button>`, "success");
           } else {
             showAlert(`⚠️ स्थानीय रूप से सेव हो गया, पर Google Sheet में त्रुटि आई: ${json.message || "Unknown"}`, "warn");
           }
@@ -427,7 +466,7 @@
           showAlert(`⚠️ स्थानीय रूप से सेव हो गया, पर Google Sheet से संपर्क नहीं हो सका (${err.message})।`, "warn");
         }
       } else {
-        showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी स्थानीय रूप से सेव हो गई! (Google Sheet Sync के लिए ऊपर ⚙️ पर क्लिक करें)`, "success");
+        showAlert(`✅ "${selectedPacs.samiti}" (${selectedPacs.branch}) की जानकारी स्थानीय रूप से सेव हो गई! <button type="button" class="btn btn-saffron" style="padding:5px 12px; margin-left:10px; font-size:0.82rem;" onclick="openViewModal()">👁️ भरी हुई जानकारी देखें</button>`, "success");
       }
 
       btn.disabled = false;
@@ -463,6 +502,37 @@
       window.setAppsScriptUrl(document.getElementById("appsScriptUrlInput").value);
       updateConnectionBanner();
       closeSettingsModal();
+    }
+
+    function openViewModal() {
+      const p = window.lastSubmittedPayload;
+      if (!p) return;
+      document.getElementById("viewModalBody").innerHTML = `
+        <div style="background:#f8fafc; padding:12px; border-radius:10px; margin-bottom:12px; border:1px solid var(--border);">
+          <div><strong>शाखा:</strong> ${p.branch} &nbsp;|&nbsp; <strong>समिति:</strong> ${p.samiti}</div>
+          <div style="margin-top:4px;"><strong>रकबा:</strong> ${p.rakba} एकड़ &nbsp;|&nbsp; <strong>लक्ष्य:</strong> ${p.targetQtl} क्विंटल (${p.targetMt} मे.टन)</div>
+          <div style="margin-top:4px; font-size:0.82rem; color:var(--muted);"><strong>अपडेट समय:</strong> ${p.updatedAt || '-'}</div>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>100% ख़रीदी हेतु स्टॉकिंग/स्टोरेज पर्याप्त व्यवस्था</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.c6}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>जगह न होने पर पंचायत/केंद्र पास भूमि चयन</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.c7}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>वर्तमान एवं प्रस्तावित भूमि पर कुल धान रखा जा सकता है</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.c8}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>TO जारी करने की आवश्यकता</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.c9}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>अतिरिक्त भूमि की आवश्यकता</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.extraLandNeeded}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>संबंधित पंचायत में भूमि उपलब्ध</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.panchayatLandAvail}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कितने स्टैक के लिए अतिरिक्त भूमि आवश्यक</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.proposedNewStacks}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कुल पूर्ण स्टैक / धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.completeStacks} स्टैक (${Number(p.completeBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>निर्माणाधीन स्टैक / धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.underStacks} स्टैक (${Number(p.underBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कुल स्टैक / कुल धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.totalStacks} स्टैक (${Number(p.totalBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>ऑपरेटर / मोबाइल</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.operatorName || '-'} (${p.mobile || '-'})</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>टिप्पणी</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.remarks || '-'}</td></tr>
+        </table>
+      `;
+      document.getElementById("viewModal").classList.add("open");
+    }
+
+    function closeViewModal() {
+      document.getElementById("viewModal").classList.remove("open");
     }
 
     init();

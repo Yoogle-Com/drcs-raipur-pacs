@@ -159,6 +159,15 @@
             <option value="__blank__">रिक्त (Blank)</option>
           </select>
         </div>
+
+        <div class="field">
+          <label for="fRedAlert">🚨 Red Alert (आसपास जगह नहीं)</label>
+          <select id="fRedAlert" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="red_only">🚨 केवल Red Alert केंद्र</option>
+            <option value="safe_only">✅ सामान्य (Non-Red Alert)</option>
+          </select>
+        </div>
       </div>
     </section>
 
@@ -184,6 +193,7 @@
               <th>शाखा</th>
               <th>समिति</th>
               <th>स्थिति</th>
+              <th>Red Alert</th>
               <th>रकबा (एकड़)</th>
               <th>लक्ष्य (क्विंटल)</th>
               <th>लक्ष्य (मे.टन)</th>
@@ -266,10 +276,10 @@
           rakba: src ? (Number(src.rakba) || m.rakba) : m.rakba,
           targetQtl: src ? (Number(src.targetQtl) || m.targetQtl) : m.targetQtl,
           targetMt: src ? (Number(src.targetMt) || m.targetMt) : m.targetMt,
-          c6: src ? (src.c6 || m.defaultC6) : m.defaultC6,
-          c7: src ? (src.c7 || m.defaultC7) : m.defaultC7,
-          c8: src ? (src.c8 || m.defaultC8) : m.defaultC8,
-          c9: src ? (src.c9 || m.defaultC9) : m.defaultC9,
+          c6: src ? (src.c6 || "") : "",
+          c7: src ? (src.c7 || "") : "",
+          c8: src ? (src.c8 || "") : "",
+          c9: src ? (src.c9 || "") : "",
           extraLandNeeded: src ? (src.extraLandNeeded || "") : "",
           panchayatLandAvail: src ? (src.panchayatLandAvail || "") : "",
           proposedNewStacks: src ? (Number(src.proposedNewStacks) || 0) : 0,
@@ -283,7 +293,8 @@
           mobile: src ? (src.mobile || "") : "",
           remarks: src ? (src.remarks || "") : "",
           updatedAt: src ? (src.updatedAt || "") : "",
-          submitted: Boolean(src)
+          submitted: Boolean(src),
+          isRedAlert: Boolean(src) && (src.c6 === "नहीं") && (src.c7 === "नहीं" || src.panchayatLandAvail === "नहीं")
         };
       });
     }
@@ -350,6 +361,7 @@
       const c9 = document.getElementById("fC9").value;
       const fExtra = document.getElementById("fExtraLand").value;
       const fPanch = document.getElementById("fPanchayatLand").value;
+      const fRed = document.getElementById("fRedAlert").value;
 
       filteredRecords = mergedRecords.filter(r => {
         if (b && r.branch !== b) return false;
@@ -358,6 +370,8 @@
         if (st === "pending" && r.submitted) return false;
         if (stk === "has_stack" && r.totalStacks <= 0) return false;
         if (stk === "no_stack" && r.totalStacks > 0) return false;
+        if (fRed === "red_only" && !r.isRedAlert) return false;
+        if (fRed === "safe_only" && r.isRedAlert) return false;
         if (!matchChoice(r.c6, c6)) return false;
         if (!matchChoice(r.c7, c7)) return false;
         if (!matchChoice(r.c8, c8)) return false;
@@ -375,7 +389,7 @@
     }
 
     function resetFilters() {
-      ["fBranch", "fSearch", "fStatus", "fStack", "fC6", "fC7", "fC8", "fC9", "fExtraLand", "fPanchayatLand"].forEach(id => {
+      ["fBranch", "fSearch", "fStatus", "fStack", "fC6", "fC7", "fC8", "fC9", "fExtraLand", "fPanchayatLand", "fRedAlert"].forEach(id => {
         document.getElementById(id).value = "";
       });
       applyFilters();
@@ -395,6 +409,7 @@
       const underStacks = list.reduce((s, x) => s + x.underStacks, 0);
       const underBags = list.reduce((s, x) => s + x.underBags, 0);
       const toCount = list.filter(x => x.c9 === "हाँ").length;
+      const redAlertCount = list.filter(x => x.isRedAlert).length;
 
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card">
@@ -426,6 +441,11 @@
           <div class="kpi-lbl">TO जारी आवश्यक (कॉलम 9)</div>
           <div class="kpi-val">${fmt(toCount)}</div>
           <div class="kpi-sub">समितियाँ जहाँ TO आवश्यक है</div>
+        </div>
+        <div class="kpi-card rose" style="background:#fef2f2; cursor:pointer;" onclick="document.getElementById('fRedAlert').value='red_only'; applyFilters(); switchView('pacs');">
+          <div class="kpi-lbl" style="color:#991b1b;">🚨 RED ALERT केंद्र</div>
+          <div class="kpi-val" style="color:#dc2626;">${fmt(redAlertCount)}</div>
+          <div class="kpi-sub" style="color:#991b1b;">जहाँ आसपास कोई जगह नहीं (क्लिक करें)</div>
         </div>
       `;
     }
@@ -497,13 +517,16 @@
       }
 
       container.innerHTML = filteredRecords.map(r => `
-        <div class="entity-card">
+        <div class="entity-card" style="${r.isRedAlert ? 'border:2px solid #dc2626; background:#fef2f2;' : ''}">
           <div class="entity-head">
             <div>
               <h3 class="entity-title">${r.id}. ${r.samiti}</h3>
               <div class="entity-sub">शाखा: <strong>${r.branch}</strong> • रकबा: ${r.rakba} एकड़</div>
             </div>
-            <span class="badge ${r.submitted ? 'badge-green' : 'badge-amber'}">${r.submitted ? '✅ प्राप्त' : '⏳ लंबित'}</span>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              <span class="badge ${r.submitted ? 'badge-green' : 'badge-amber'}">${r.submitted ? '✅ प्राप्त' : '⏳ लंबित'}</span>
+              ${r.isRedAlert ? '<span class="badge badge-red">🚨 RED ALERT</span>' : ''}
+            </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:0.76rem;">
             <span>C6 स्थान: ${badgeHtml(r.c6)}</span>
@@ -527,11 +550,12 @@
     function renderTable() {
       const tbody = document.getElementById("tableBody");
       tbody.innerHTML = filteredRecords.map(r => `
-        <tr>
+        <tr style="${r.isRedAlert ? 'background:#fef2f2;' : ''}">
           <td>${r.id}</td>
           <td><strong>${r.branch}</strong></td>
           <td><strong>${r.samiti}</strong></td>
           <td>${r.submitted ? '<span class="badge badge-green">प्राप्त</span>' : '<span class="badge badge-amber">लंबित</span>'}</td>
+          <td>${r.isRedAlert ? '<span class="badge badge-red">🚨 RED ALERT</span>' : '-'}</td>
           <td>${r.rakba}</td>
           <td>${fmt(r.targetQtl)}</td>
           <td>${fmt(r.targetMt)}</td>
@@ -579,6 +603,7 @@
         "शाखा का नाम": r.branch,
         "समिति का नाम": r.samiti,
         "प्रविष्टि स्थिति": r.submitted ? "प्राप्त (Submitted)" : "लंबित (Pending)",
+        "Red Alert (आसपास कोई जगह नहीं)": r.isRedAlert ? "RED ALERT" : "सामान्य",
         "कुल रकबा (एकड़ में)": r.rakba,
         "धान उपार्जन लक्ष्य (क्विंटल में)": r.targetQtl,
         "धान उपार्जन लक्ष्य (मे.टन में)": r.targetMt,
