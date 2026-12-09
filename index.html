@@ -125,6 +125,39 @@
           <input id="proposedNewStacks" type="number" min="0" step="1" value="0" class="input" style="max-width: 260px;" required />
           <span class="hint">यदि अतिरिक्त भूमि की आवश्यकता नहीं है तो 0 दर्ज करें</span>
         </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 13: IR 65 और महामाया को मंडी में बेचने के लिए प्रेरित किया जा रहा है या नहीं? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="ir65Mandi" value="हाँ" required /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="ir65Mandi" value="नहीं" /><span>❌ नहीं</span></label>
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label for="ir65Details">विवरण (यदि कोई हो)</label>
+            <input id="ir65Details" type="text" class="input" placeholder="संक्षिप्त विवरण लिखें (वैकल्पिक)" />
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="question-label">कॉलम 14: बारदाना की पूरी व्यवस्था है या नहीं? <span class="req">*</span></span>
+          <div class="choice-group">
+            <label class="choice-pill"><input type="radio" name="bardanaAvail" value="हाँ" required onchange="toggleBardanaNeeded()" /><span>✅ हाँ</span></label>
+            <label class="choice-pill"><input type="radio" name="bardanaAvail" value="नहीं" onchange="toggleBardanaNeeded()" /><span>❌ नहीं</span></label>
+          </div>
+          <div id="bardanaNeededBox" style="margin-top: 12px; padding: 12px; background: #fff; border: 1px dashed #cbd5e1; border-radius: 10px;">
+            <div style="font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 8px;">अगर नहीं, तो कितना बारदाना चाहिये (संख्या दर्ज करें):</div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="bardanaNew">नया बारदाना (New)</label>
+                <input id="bardanaNew" type="number" min="0" step="1" value="0" class="input" />
+              </div>
+              <div class="field">
+                <label for="bardanaOld">पुराना बारदाना (Old)</label>
+                <input id="bardanaOld" type="number" min="0" step="1" value="0" class="input" />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Section 3: Stack & Paddy Quantity (Auto-calculated 2500 bori/stack) -->
@@ -315,6 +348,12 @@
       setRadio("extraLandNeeded", (prev && prev.extraLandNeeded) || "");
       setRadio("panchayatLandAvail", (prev && prev.panchayatLandAvail) || "");
       document.getElementById("proposedNewStacks").value = prev ? (prev.proposedNewStacks ?? 0) : 0;
+      setRadio("ir65Mandi", (prev && prev.ir65Mandi) || "");
+      document.getElementById("ir65Details").value = prev ? (prev.ir65Details || "") : "";
+      setRadio("bardanaAvail", (prev && prev.bardanaAvail) || "");
+      document.getElementById("bardanaNew").value = prev ? (prev.bardanaNew ?? 0) : 0;
+      document.getElementById("bardanaOld").value = prev ? (prev.bardanaOld ?? 0) : 0;
+      toggleBardanaNeeded();
 
       if (prev) {
         document.getElementById("completeStacks").value = prev.completeStacks ?? 0;
@@ -350,8 +389,12 @@
       document.getElementById("rakbaInput").value = "";
       document.getElementById("targetQtlInput").value = "";
       document.getElementById("targetMtInput").value = "";
-      ["c6", "c7", "c8", "c9", "extraLandNeeded", "panchayatLandAvail"].forEach(n => setRadio(n, ""));
+      ["c6", "c7", "c8", "c9", "extraLandNeeded", "panchayatLandAvail", "ir65Mandi", "bardanaAvail"].forEach(n => setRadio(n, ""));
       document.getElementById("proposedNewStacks").value = 0;
+      document.getElementById("ir65Details").value = "";
+      document.getElementById("bardanaNew").value = 0;
+      document.getElementById("bardanaOld").value = 0;
+      toggleBardanaNeeded();
     }
 
     function recalcStacks() {
@@ -425,6 +468,11 @@
         extraLandNeeded: getRadio("extraLandNeeded"),
         panchayatLandAvail: getRadio("panchayatLandAvail"),
         proposedNewStacks: Number(document.getElementById("proposedNewStacks").value) || 0,
+        ir65Mandi: getRadio("ir65Mandi"),
+        ir65Details: document.getElementById("ir65Details").value.trim(),
+        bardanaAvail: getRadio("bardanaAvail"),
+        bardanaNew: Number(document.getElementById("bardanaNew").value) || 0,
+        bardanaOld: Number(document.getElementById("bardanaOld").value) || 0,
         completeStacks,
         completeBags,
         underStacks,
@@ -521,6 +569,8 @@
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>अतिरिक्त भूमि की आवश्यकता</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.extraLandNeeded}</td></tr>
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>संबंधित पंचायत में भूमि उपलब्ध</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.panchayatLandAvail}</td></tr>
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कितने स्टैक के लिए अतिरिक्त भूमि आवश्यक</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.proposedNewStacks}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>IR 65 व महामाया मंडी विक्रय हेतु प्रेरित</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.ir65Mandi || '-'} ${p.ir65Details ? '(' + p.ir65Details + ')' : ''}</td></tr>
+          <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>बारदाना की पूरी व्यवस्था</strong></td><td style="padding:7px; border:1px solid #e2e8f0;">${p.bardanaAvail || '-'} (आवश्यक: नया ${p.bardanaNew || 0}, पुराना ${p.bardanaOld || 0})</td></tr>
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कुल पूर्ण स्टैक / धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.completeStacks} स्टैक (${Number(p.completeBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>निर्माणाधीन स्टैक / धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.underStacks} स्टैक (${Number(p.underBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
           <tr><td style="padding:7px; border:1px solid #e2e8f0;"><strong>कुल स्टैक / कुल धान (बोरी)</strong></td><td style="padding:7px; border:1px solid #e2e8f0;"><strong>${p.totalStacks} स्टैक (${Number(p.totalBags).toLocaleString("en-IN")} बोरी)</strong></td></tr>
@@ -533,6 +583,18 @@
 
     function closeViewModal() {
       document.getElementById("viewModal").classList.remove("open");
+    }
+
+    function toggleBardanaNeeded() {
+      const val = getRadio("bardanaAvail");
+      const box = document.getElementById("bardanaNeededBox");
+      if (val === "हाँ") {
+        box.style.opacity = "0.55";
+        document.getElementById("bardanaNew").value = 0;
+        document.getElementById("bardanaOld").value = 0;
+      } else {
+        box.style.opacity = "1";
+      }
     }
 
     init();

@@ -168,6 +168,26 @@
             <option value="safe_only">✅ सामान्य (Non-Red Alert)</option>
           </select>
         </div>
+
+        <div class="field">
+          <label for="fIr65">कॉलम 13: IR 65/महामाया मंडी प्रेरित</label>
+          <select id="fIr65" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ</option>
+            <option value="नहीं">नहीं</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fBardana">कॉलम 14: बारदाना पूरी व्यवस्था</label>
+          <select id="fBardana" class="select" onchange="applyFilters()">
+            <option value="">सभी</option>
+            <option value="हाँ">हाँ</option>
+            <option value="नहीं">नहीं (कमी)</option>
+            <option value="__blank__">रिक्त (Blank)</option>
+          </select>
+        </div>
       </div>
     </section>
 
@@ -204,6 +224,11 @@
               <th>कॉलम 10 (अति. भूमि आव.)</th>
               <th>कॉलम 11 (पंचायत भूमि)</th>
               <th>कॉलम 12 (प्रस्तावित स्टैक)</th>
+              <th>कॉलम 13 (IR 65/महामाया)</th>
+              <th>IR 65 विवरण</th>
+              <th>कॉलम 14 (बारदाना)</th>
+              <th>नया बारदाना</th>
+              <th>पुराना बारदाना</th>
               <th>पूर्ण स्टैक</th>
               <th>पूर्ण स्टैक बोरी (×2500)</th>
               <th>निर्माणाधीन स्टैक</th>
@@ -283,6 +308,11 @@
           extraLandNeeded: src ? (src.extraLandNeeded || "") : "",
           panchayatLandAvail: src ? (src.panchayatLandAvail || "") : "",
           proposedNewStacks: src ? (Number(src.proposedNewStacks) || 0) : 0,
+          ir65Mandi: src ? (src.ir65Mandi || "") : "",
+          ir65Details: src ? (src.ir65Details || "") : "",
+          bardanaAvail: src ? (src.bardanaAvail || "") : "",
+          bardanaNew: src ? (Number(src.bardanaNew) || 0) : 0,
+          bardanaOld: src ? (Number(src.bardanaOld) || 0) : 0,
           completeStacks,
           completeBags,
           underStacks,
@@ -362,6 +392,8 @@
       const fExtra = document.getElementById("fExtraLand").value;
       const fPanch = document.getElementById("fPanchayatLand").value;
       const fRed = document.getElementById("fRedAlert").value;
+      const fIr65 = document.getElementById("fIr65").value;
+      const fBardana = document.getElementById("fBardana").value;
 
       filteredRecords = mergedRecords.filter(r => {
         if (b && r.branch !== b) return false;
@@ -378,6 +410,8 @@
         if (!matchChoice(r.c9, c9)) return false;
         if (!matchChoice(r.extraLandNeeded, fExtra)) return false;
         if (!matchChoice(r.panchayatLandAvail, fPanch)) return false;
+        if (!matchChoice(r.ir65Mandi, fIr65)) return false;
+        if (!matchChoice(r.bardanaAvail, fBardana)) return false;
         return true;
       });
 
@@ -389,7 +423,7 @@
     }
 
     function resetFilters() {
-      ["fBranch", "fSearch", "fStatus", "fStack", "fC6", "fC7", "fC8", "fC9", "fExtraLand", "fPanchayatLand", "fRedAlert"].forEach(id => {
+      ["fBranch", "fSearch", "fStatus", "fStack", "fC6", "fC7", "fC8", "fC9", "fExtraLand", "fPanchayatLand", "fRedAlert", "fIr65", "fBardana"].forEach(id => {
         document.getElementById(id).value = "";
       });
       applyFilters();
@@ -535,6 +569,8 @@
             <span>C9 TO: ${badgeHtml(r.c9, true)}</span>
             <span>C10 अति.भूमि: ${badgeHtml(r.extraLandNeeded, true)}</span>
             <span>C11 पंचायत: ${badgeHtml(r.panchayatLandAvail)}</span>
+            <span>C13 IR65: ${badgeHtml(r.ir65Mandi)}</span>
+            <span>C14 बारदाना: ${badgeHtml(r.bardanaAvail)}</span>
           </div>
           <div class="metric-row">
             <div class="metric-item"><span class="entity-sub">लक्ष्य (क्विंटल)</span><strong>${fmt(r.targetQtl)}</strong></div>
@@ -542,6 +578,7 @@
             <div class="metric-item"><span class="entity-sub">पूर्ण स्टैक (×2500)</span><strong>${fmt(r.completeStacks)} (${fmt(r.completeBags)})</strong></div>
             <div class="metric-item"><span class="entity-sub">निर्माणाधीन स्टैक</span><strong>${fmt(r.underStacks)} (${fmt(r.underBags)})</strong></div>
             <div class="metric-item"><span class="entity-sub">प्रस्तावित नए स्टैक</span><strong>${fmt(r.proposedNewStacks)}</strong></div>
+            <div class="metric-item"><span class="entity-sub">बारदाना मांग (नया/पुराना)</span><strong>${fmt(r.bardanaNew)} / ${fmt(r.bardanaOld)}</strong></div>
           </div>
         </div>
       `).join("");
@@ -566,6 +603,11 @@
           <td>${r.extraLandNeeded || '-'}</td>
           <td>${r.panchayatLandAvail || '-'}</td>
           <td>${r.proposedNewStacks || 0}</td>
+          <td>${r.ir65Mandi || '-'}</td>
+          <td>${r.ir65Details || '-'}</td>
+          <td>${r.bardanaAvail || '-'}</td>
+          <td>${r.bardanaNew || 0}</td>
+          <td>${r.bardanaOld || 0}</td>
           <td>${r.completeStacks}</td>
           <td><strong>${fmt(r.completeBags)}</strong></td>
           <td>${r.underStacks}</td>
@@ -613,7 +655,12 @@
         "कॉलम 9: TO जारी करने की आवश्यकता": r.c9 || "",
         "कॉलम 10: वर्तमान उपार्जन केंद्र के अतिरिक्त भूमि की आवश्यकता": r.extraLandNeeded || "",
         "कॉलम 11: संबंधित पंचायत में उक्त भूमि उपलब्ध है": r.panchayatLandAvail || "",
-        "कॉलम 12: प्रस्तावित नए जगह पर आवश्यक स्टैक संख्या": r.proposedNewStacks || 0,
+        "कॉलम 12: कितने स्टैक के लिए अतिरिक्त भूमि आवश्यक": r.proposedNewStacks || 0,
+        "कॉलम 13: IR 65 व महामाया मंडी विक्रय प्रेरित": r.ir65Mandi || "",
+        "IR 65 विवरण": r.ir65Details || "",
+        "कॉलम 14: बारदाना पूरी व्यवस्था": r.bardanaAvail || "",
+        "आवश्यक नया बारदाना": r.bardanaNew || 0,
+        "आवश्यक पुराना बारदाना": r.bardanaOld || 0,
         "कुल पूर्ण स्टैक की संख्या": r.completeStacks,
         "पूर्ण स्टैक में धान की मात्रा (बोरी में) [=पूर्ण स्टैक*2500]": r.completeBags,
         "कुल निर्माणाधीन स्टैक की संख्या": r.underStacks,
